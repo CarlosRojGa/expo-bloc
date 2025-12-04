@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { View, StyleSheet } from "react-native";
 import Contenedor from "./Contenedor/Contenedor";
 import AppwriteConfig from "./appwrite";
+import MapaBoton from "./Contenedor/MapaBoton";
 
 export default function App() {
   //Declaramos los estados
@@ -61,13 +62,19 @@ export default function App() {
         notasPorCategoria={notasPorCategoria}
         setNotasPorCategoria={setNotasPorCategoria}
       />
+      <View >
+        <MapaBoton />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    width: '100%',
+    height: '90%',
     backgroundColor: "#FFF7ED",
+    alignSelf: 'center',
+    marginTop: '5%',
   },
 });

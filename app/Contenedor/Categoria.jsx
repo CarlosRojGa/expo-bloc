@@ -1,15 +1,18 @@
 //Realizamos las importaciones
 import React, { useState, useEffect } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, FlatList, Alert, TextInput } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, FlatList, Alert, TextInput, Image } from "react-native";
 import EntradaNota from "./EntradaNota";
 import Nota from "./Nota";
 import AppwriteConfig from '../appwrite';
+import CamaraFoto from './CamaraFoto'
+import * as ImagePicker from "expo-image-picker";
 
 //Declaramos la función, estados y las variables necesarias
 export default function Categoria({ categoria, notasPorCategoria, setNotasPorCategoria, eliminarCategoria}) {
   const [mostrarEntradaNota, setMostrarEntradaNota] = useState(false);
   const [mostrarEditar, setMostrarEditar] = useState(false);
   const [nuevoNombre, setNuevoNombre] = useState(categoria.name);
+  const [imagenCategoria, setImagenCategoria] = useState(null);
   const categoriaID = categoria.$id;
   const HEADERS = {
     "Content-Type": "application/json",
@@ -119,11 +122,50 @@ export default function Categoria({ categoria, notasPorCategoria, setNotasPorCat
       Alert.alert("Error", "No se pudo actualizar la categoría");
     }
   };
+  async function seleccionarImagenCategoria() {
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permissionResult.granted) {
+      alert("Se necesitan permisos para acceder a la galería.");
+      return;
+  }
+
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ['images'],
+    quality: 1,
+  });
+
+
+  if (!result.canceled) {
+      const uri = result.assets[0].uri;
+      setImagenCategoria(uri);
+    }
+  }
+
+  function quitarImagenCategoria() {
+  setImagenCategoria(null);
+  }
+
   const listaNotas = notasPorCategoria[categoriaID] || [];
 
   return (
     <View style={styles.container}>
       <Text style={styles.categoryName}>{categoria.name}</Text>
+      <CamaraFoto/>
+    {imagenCategoria && (
+      <Image source={{ uri: imagenCategoria }} style={styles.imagenCategoria} />
+    )}
+
+      <TouchableOpacity style={styles.button} onPress={seleccionarImagenCategoria}>
+        <Text style={styles.buttonText}>
+          {imagenCategoria ? "Cambiar imagen" : "Seleccionar imagen"}
+        </Text>
+      </TouchableOpacity>
+
+    {imagenCategoria && (
+      <TouchableOpacity style={styles.button} onPress={quitarImagenCategoria}>
+        <Text style={styles.buttonText}>Quitar imagen</Text>
+      </TouchableOpacity>
+    )}
 
       <TouchableOpacity style={styles.btnEdit} onPress={editarCategoria}>
         <Text style={styles.btnEditText}>Editar categoria</Text>
@@ -174,7 +216,6 @@ export default function Categoria({ categoria, notasPorCategoria, setNotasPorCat
               style={styles.input}
               placeholder="Nuevo nombre"
             />
-
             <View style={styles.modalButtons}>
               <TouchableOpacity style={styles.btnSave} onPress={guardarNombreCategoria}>
                 <Text style={styles.btnText}>Guardar</Text>
@@ -305,5 +346,12 @@ const styles = StyleSheet.create({
     color: "white",
     fontWeight: "bold",
     textAlign: "center",
+  },
+  imagenCategoria: {
+    width: 150,
+    height: 150,
+    borderRadius: 10,
+    marginBottom: 10,
+    marginLeft:20
   },
 });
